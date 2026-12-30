@@ -28,7 +28,7 @@ namespace EstatePlanningVillage.Controllers
         [HttpGet]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<VillaDTO>>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<VillaDTO>>), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<ApiResponse<IEnumerable<VillaDTO>>>> Get()
+        public async Task<ActionResult<ApiResponse<IEnumerable<VillaDTO>>>> GetAll()
         {
             var villas = await _context.Villas.ToListAsync();
 

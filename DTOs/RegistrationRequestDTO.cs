@@ -1,0 +1,21 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace EstatePlanningVillage.DTOs
+{
+    public class RegistrationRequestDTO
+    {
+        [Required]
+        [EmailAddress]
+        public required string Email { get; set; }
+
+        [Required]
+        [MaxLength(100)]
+        public required string Name { get; set; }
+
+        [Required]
+        public required string Password { get; set; }
+
+        [Required]
+        public string Role { get; set; } = "Customer";
+    }
+}

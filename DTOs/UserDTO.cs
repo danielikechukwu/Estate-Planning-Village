@@ -1,0 +1,15 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace EstatePlanningVillage.DTOs
+{
+    public class UserDTO
+    {
+        public int Id { get; set; }
+
+        public required string Email { get; set; }
+
+        public required string Name { get; set; }
+
+        public required string Role { get; set; } = default!;
+    }
+}

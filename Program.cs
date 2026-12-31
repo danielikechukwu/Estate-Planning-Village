@@ -23,6 +23,7 @@ builder.Services.AddAutoMapper(o =>
     o.CreateMap<UpdateVillaDTO, Villa>();
     o.CreateMap<Villa, VillaDTO>();
     o.CreateMap<VillaDTO, UpdateVillaDTO>();
+    o.CreateMap<UserDTO, User>();
 });
 
 var app = builder.Build();

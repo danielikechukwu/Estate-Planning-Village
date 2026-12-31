@@ -1,6 +1,13 @@
-﻿namespace EstatePlanningVillage.Services
+﻿using EstatePlanningVillage.DTOs;
+
+namespace EstatePlanningVillage.Services
 {
-    public class IAuthService
+    public interface IAuthService
     {
+        Task<UserDTO?> RegisterAsync(RegistrationRequestDTO registrationRequestDTO);
+
+        Task<UserDTO?> LoginAsync(LoginRequestDTO loginRequestDTO);
+
+        Task<bool> IsEmailExistsAsync(string email);
     }
 }

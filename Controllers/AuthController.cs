@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EstatePlanningVillage.Data;
 using EstatePlanningVillage.DTOs;
+using EstatePlanningVillage.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,31 +10,51 @@ namespace EstatePlanningVillage.Controllers
 {
     [Route("api/auth")]
     [ApiController]
-    public class AuthController : ControllerBase
+    public class AuthController(ApplicationDbContext context, IMapper mapper, IAuthService authService) : ControllerBase
     {
 
-        private readonly ApplicationDbContext _context;
+        private readonly ApplicationDbContext _context = context;
 
-        private readonly IMapper _mapper;
+        private readonly IMapper _mapper = mapper;
 
-        public AuthController(ApplicationDbContext context, IMapper mapper)
-        {
-            _context = context;
-            _mapper = mapper;
-        }
+        private readonly IAuthService _authService = authService;
 
-        [HttpGet]
+        [HttpPost("register")]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<VillaDTO>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<VillaDTO>>), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<VillaDTO>>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<VillaDTO>>), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<ApiResponse<UserDTO>>> Register(RegistrationRequestDTO registrationRequestDTO)
+        public async Task<ActionResult<ApiResponse<UserDTO>>> Register([FromBody] RegistrationRequestDTO registrationRequestDTO)
         {
-            var villas = await _context.Villas.ToListAsync();
+            try
+            {
+                if (registrationRequestDTO == null)
+                {
+                    return BadRequest(ApiResponse<UserDTO>.BadRequest("Registration data is required."));
+                }
 
-            var villaDTOs = _mapper.Map<IList<VillaDTO>>(villas);
+                if (await _authService.IsEmailExistsAsync(registrationRequestDTO.Email))
+                {
+                    return Conflict(ApiResponse<UserDTO>.Conflict($"User with email {registrationRequestDTO.Email} already exists."));
+                }
 
-            var response = ApiResponse<IEnumerable<VillaDTO>>.Ok(villaDTOs, "Villas retrieved successfully");
+                var user = await _authService.RegisterAsync(registrationRequestDTO);
 
-            return Ok(response);
+                if (user == null)
+                {
+                    return BadRequest(ApiResponse<UserDTO>.BadRequest("Failed registration."));
+                }
+
+                var response = ApiResponse<UserDTO>.CreatedAt(user, "User registered successfully.");
+
+                return CreatedAtAction(nameof(Register), response);
+            }
+            catch(Exception ex)
+            {
+                var errorResponse = ApiResponse<UserDTO>.Error(StatusCodes.Status500InternalServerError, "An error occurred while processing the request.", new { ExceptionMessage = ex.Message });
+
+                return StatusCode(StatusCodes.Status500InternalServerError, errorResponse);
+            }
         }
     }
 }

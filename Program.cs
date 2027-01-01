@@ -3,6 +3,7 @@ using Scalar.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using EstatePlanningVillage.DTOs;
 using EstatePlanningVillage.Models;
+using EstatePlanningVillage.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,9 @@ builder.Services.AddAutoMapper(o =>
     o.CreateMap<VillaDTO, UpdateVillaDTO>();
     o.CreateMap<UserDTO, User>();
 });
+
+// Add services for dependency injection
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
 

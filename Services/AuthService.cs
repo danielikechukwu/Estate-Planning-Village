@@ -12,19 +12,17 @@ namespace EstatePlanningVillage.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly IMapper _mapper;
-        private readonly IConfiguration _configuration;
 
         public AuthService(ApplicationDbContext context, IMapper mapper, IConfiguration configuration)
         {
             _context = context;
             _mapper = mapper;
-            _configuration = configuration;
         }
 
 
         public async Task<bool> IsEmailExistsAsync(string email)
         {
-            return await _context.Users.AsNoTracking().AnyAsync(u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+            return await _context.Users.AsNoTracking().AnyAsync(u => u.Email.ToLower() == email.ToLower());
         }
 
         public Task<UserDTO?> LoginAsync(LoginRequestDTO loginRequestDTO)
@@ -38,7 +36,7 @@ namespace EstatePlanningVillage.Services
             {
                 if (await IsEmailExistsAsync(registrationRequestDTO.Email))
                 {
-                    throw new Exception($"Email {registrationRequestDTO.Email} already exists.");
+                    throw new InvalidOperationException($"Email {registrationRequestDTO.Email} already exists.");
                 }
 
                 User user = new()
@@ -54,7 +52,9 @@ namespace EstatePlanningVillage.Services
 
                 await _context.SaveChangesAsync();
 
-                return _mapper.Map<UserDTO>(user);
+                UserDTO response = _mapper.Map<UserDTO>(user);
+
+                return response;
             }
             catch (Exception ex)
             {
